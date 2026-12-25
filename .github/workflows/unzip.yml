@@ -1,0 +1,25 @@
+name: Unzip site
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'akashexpress-site.zip'
+      - '.github/workflows/unzip.yml'
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract site files
+        run: |
+          if [ -f akashexpress-site.zip ]; then
+            unzip -o akashexpress-site.zip -d .
+            rm akashexpress-site.zip
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Extract site files"
+          git push
